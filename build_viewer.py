@@ -4,14 +4,19 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 WIKI = os.path.join(ROOT, "wiki")
 
 pages = []
-for name in sorted(os.listdir(WIKI)):
-    if not name.endswith(".md"):
-        continue
-    path = os.path.join(WIKI, name)
-    md = open(path, encoding="utf-8").read()
-    m = re.search(r"^#\s+(.+)$", md, re.M)
-    title = m.group(1).strip() if m else name[:-3]
-    pages.append({"id": name[:-3], "title": title, "md": md})
+def add_dir(dirpath, prefix):
+    for name in sorted(os.listdir(dirpath)):
+        if not name.endswith(".md"):
+            continue
+        path = os.path.join(dirpath, name)
+        md = open(path, encoding="utf-8").read()
+        m = re.search(r"^#\s+(.+)$", md, re.M)
+        title = m.group(1).strip() if m else name[:-3]
+        pid = (prefix + "/" if prefix else "") + name[:-3]
+        pages.append({"id": pid, "title": title, "md": md})
+
+add_dir(WIKI, "")
+add_dir(os.path.join(ROOT, "CVTE"), "CVTE")
 
 data = json.dumps(pages, ensure_ascii=False).replace("</", "<\\/")
 
